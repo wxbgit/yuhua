@@ -1,0 +1,446 @@
+:root{
+  --bg:#f4f7fb; --panel:#ffffff; --ink:#16233a; --ink-2:#5b6b85; --line:#e3eaf3;
+  --brand:#2563eb; --brand-soft:#e8effd; --ok:#16a34a; --ok-soft:#e7f7ee;
+  --warn:#e08a04; --warn-soft:#fdf3e0; --danger:#dc2626; --danger-soft:#fdeaea;
+  --radius:14px; --shadow:0 2px 10px rgba(22,35,58,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;font-size:14px}
+button{font-family:inherit}
+.layout{display:flex;min-height:100vh}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{width:222px;flex:0 0 222px;background:#0f1b2f;color:#cdd8ea;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:20px 18px 16px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#22d3ee);
+  color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+.brand-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.brand-sub{font-size:11px;color:#7c8aa5;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:2px;padding:8px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 12px;border:0;border-radius:9px;
+  background:transparent;color:#b9c6dc;font-size:13.5px;cursor:pointer;text-align:left;transition:.15s}
+.nav-item span{opacity:.75;font-size:13px}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,#1d4ed8,#2563eb);color:#fff;font-weight:600}
+.side-foot{padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.07)}
+.ver{font-size:11px;color:#7c8aa5}
+.hint{font-size:11px;color:#5f6d86;margin-top:5px;line-height:1.5}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;padding:20px 26px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:16px}
+h1{font-size:21px;margin:0 0 4px}
+.page-sub{margin:0;color:var(--ink-2);font-size:12.5px}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--ok-soft);color:#12703a;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600}
+.pill.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line);font-weight:500}
+.pill.bad{background:var(--danger-soft);color:#a11b1b}
+
+.view{display:none}
+.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+.card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{font-size:15px;margin:0}
+.muted{color:var(--ink-2);font-size:12px}
+.small{font-size:11.5px}
+.hidden{display:none !important}
+.grid.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1080px){.grid.two{grid-template-columns:1fr}}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--brand)}
+.kpi.ok::after{background:var(--ok)} .kpi.warn::after{background:var(--warn)}
+.kpi.danger::after{background:var(--danger)}
+.kpi .k-label{font-size:12px;color:var(--ink-2)}
+.kpi .k-val{font-size:24px;font-weight:700;margin-top:6px;letter-spacing:-.5px}
+.kpi .k-hint{font-size:11.5px;color:var(--ink-2);margin-top:4px}
+
+/* ---------- 表单 ---------- */
+.form-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.form-row.subtle{padding-top:12px;margin-top:12px;border-top:1px dashed var(--line)}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2)}
+label.grow{flex:1;min-width:220px}
+input,select{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:8px 10px;
+  font-size:13px;color:var(--ink);outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+input[type=number]{width:110px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 15px;
+  font-size:13px;cursor:pointer;transition:.15s;font-weight:500}
+.btn:hover{border-color:#c5d5ec;background:#f7faff}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#1d4ed8}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.warn:hover{filter:brightness(.95)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost{background:#fff}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;
+  padding:7px 13px;font-size:12.5px;background:#fbfcfe;cursor:pointer;user-select:none;color:var(--ink-2)}
+.chip.on{background:var(--brand-soft);border-color:#bcd2fb;color:#14418f;font-weight:600}
+.action-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 18px}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.table-wrap.scroll{max-height:420px}
+.table-wrap.scroll.tall{max-height:560px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #eef2f8;white-space:nowrap}
+th{background:#f7faff;color:#42536e;font-weight:600;position:sticky;top:0;z-index:1;
+  border-bottom:1px solid var(--line)}
+tbody tr:hover{background:#fafdff}
+tr.gap-row td{background:#fffafa}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--brand-soft);color:#14418f}
+.tag.ok{background:var(--ok-soft);color:#12703a}
+.tag.warn{background:var(--warn-soft);color:#8a5600}
+.tag.bad{background:var(--danger-soft);color:#a11b1b}
+.tag.gray{background:#f0f3f8;color:#5b6b85}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 条形 ---------- */
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar-item{display:flex;flex-direction:column;gap:5px}
+.bar-top{display:flex;justify-content:space-between;font-size:12.5px}
+.bar-track{height:8px;background:#eef2f8;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#3b82f6,#22d3ee)}
+.bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.bar-fill.bad{background:linear-gradient(90deg,#dc2626,#f87171)}
+
+/* ---------- 模块卡 ---------- */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.mod-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe;
+  display:flex;flex-direction:column;gap:9px}
+.mod-card.on{background:#f5f9ff;border-color:#c3d8fb}
+.mod-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mod-name{font-weight:600;font-size:13.5px}
+.mod-meta{font-size:11.5px;color:var(--ink-2);line-height:1.6}
+.mod-foot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.mod-list{display:flex;flex-direction:column;gap:8px}
+.mod-line{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;
+  border:1px solid var(--line);border-radius:10px;font-size:13px}
+.rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:12.8px;color:#3c4c66;line-height:1.6}
+.rules b{color:#14418f}
+
+/* ---------- 参数分组 ---------- */
+.pgroup{margin-bottom:14px}
+.pgroup-head{font-size:12.5px;font-weight:700;color:#42536e;margin:6px 0 8px;
+  padding-left:9px;border-left:3px solid var(--brand)}
+.param{display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fdfefe}
+.param.locked{background:#fafbfd}
+.param-name{font-size:13px;font-weight:500}
+.param-note{font-size:11.5px;color:var(--ink-2);margin-top:3px;max-width:680px;line-height:1.5}
+.param-ctl{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(15,27,47,.45);display:grid;place-items:center;z-index:99;
+  backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:16px;padding:22px 24px;width:min(560px,92vw);
+  box-shadow:0 18px 40px rgba(15,27,47,.28);animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
+.modal h3{margin:0 0 12px;font-size:16px}
+.modal-body{font-size:13px;color:#3c4c66;line-height:1.75;max-height:52vh;overflow:auto}
+.modal-body .chg{background:#f7faff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  margin:9px 0;font-family:Consolas,monospace;font-size:12.5px}
+.modal-body .warnline{color:#a11b1b;font-weight:600}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+/* ---------- Toast ---------- */
+.toast-wrap{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:9px;z-index:120}
+.toast{background:#16233a;color:#fff;padding:11px 16px;border-radius:10px;font-size:12.8px;
+  box-shadow:0 8px 22px rgba(15,27,47,.28);animation:slide .18s ease-out;max-width:400px;line-height:1.5}
+.toast.ok{background:#12703a} .toast.bad{background:#a11b1b} .toast.warn{background:#8a5600}
+@keyframes slide{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.empty{padding:26px;text-align:center;color:var(--ink-2);font-size:12.5px}
+
+/* ---------- 药房岗位维护 ---------- */
+.mod-posts{margin:6px 0 2px}
+.mod-btns{display:inline-flex;gap:6px}
+textarea{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:8px 10px;
+font-size:13px;color:var(--ink);outline:none;font-family:inherit;transition:.15s}
+textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+#postTable .cell-input{width:100%;box-sizing:border-box;font-size:13px}
+#postTable td{vertical-align:top}
+#postTable textarea.cell-input{min-height:46px;resize:vertical}
+
+/* ---------- 胜任岗位树 ---------- */
+.tree{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.tree-mod + .tree-mod{border-top:1px solid var(--line)}
+.tree-row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.tree-row.lv0{background:#f7f9fc;align-items:center;font-weight:600}
+.tree-row.lv1{font-weight:400;border-top:1px dashed var(--line)}
+.tree-row.lv1:hover{background:#fbfcfe}
+.tree-name{cursor:pointer}
+.tree-toggle{margin-left:auto;color:var(--brand);cursor:pointer;font-size:12px;padding:0 4px}
+.tree-count{font-weight:400;margin-left:6px}
+.tree-children{padding-left:6px}
+.tree-mod.collapsed .tree-children{display:none}
+.tree-item{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.tree-work{color:#7b8794;font-size:12px;line-height:1.45;display:block;width:100%}
+
+/* 人员信息可编辑表格 */
+#staffTable .cell-inp{width:100%;box-sizing:border-box;font-size:13px;padding:5px 7px;border-radius:7px}
+#staffTable th:nth-child(4),#staffTable td:nth-child(4){min-width:80px}
+#staffTable select[data-f="is_third_party"]{min-width:72px}
+#staffTable select[data-f="active"]{min-width:66px}
+#staffTable input[data-f="code"]{min-width:88px}
+#staffTable input[data-f="name"]{min-width:92px}
+#staffTable input[data-f="title"]{min-width:84px}
+#staffTable .w-num{width:74px!important}
+#staffTable .w-date{min-width:136px}
+#staffTable td.nowrap{white-space:nowrap}
+#staffTable .mod-cbs{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:132px}
+#staffTable .mod-cbs label{display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap;cursor:pointer}
+
+
+/* 工作时间规则弹窗：人员可上班星期 / 岗位可排班星期 */
+#modalBody .mod-cbs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+#modalBody .mod-cbs label{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+#modalBody .mod-cbs input[type=checkbox]{margin:0}
+
+/* ---------------- 排班日历与节假日岗位规则 ---------------- */
+.paste-box{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12.5px;line-height:1.7;
+  resize:vertical;outline:none;background:#fff;color:var(--ink)}
+.paste-box:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.cal-errors{margin-top:10px;font-size:12.5px;line-height:1.75}
+.cal-errors .err-list{color:#a11b1b;background:var(--danger-soft);border-radius:8px;padding:8px 10px}
+.cal-errors .ok-text{color:#12703a}
+.btn.mini{padding:3px 9px;font-size:12px;border-radius:8px}
+.btn.mini + .btn.mini{margin-left:6px}
+tr.row-holiday td{background:#fff8f3}
+.rule-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.rule-form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-2)}
+.rule-form input,.rule-form select{border:1px solid var(--line);border-radius:8px;padding:6px 9px;
+  font-size:13px;background:#fff;color:var(--ink);outline:none}
+.rule-form input:focus,.rule-form select:focus{border-color:var(--brand)}
+.rule-row{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* 缺口表长文本列收窄，避免横向滚动 */
+#simGap td:nth-child(7),#simGap td:nth-child(8){max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ==================== 人员休息达标 · 排班考勤矩阵（版式对齐导出「排班表」） ==================== */
+.mc-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 10px;font-size:12px;color:#5b6b85}
+.mc-legend .sw{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border:1px solid #d9e2ee;border-radius:3px}
+.mc-legend .sw-weekend{background:#FFF2CC}
+.mc-legend .sw-holiday{background:#FFD9D9}
+.mc-legend .sw-adjusted{background:#E2EFDA}
+.mc-legend .sw-workday{background:#ffffff}
+
+.mc-wrap{overscroll-behavior-x:contain}
+.matrix-table{width:auto;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:11px}
+.matrix-table th,.matrix-table td{padding:3px 4px;text-align:center;white-space:nowrap;background:#fff;
+  border-bottom:1px solid #eef2f8;border-right:1px solid #f3f6fb}
+.matrix-table thead th{position:sticky;top:0;z-index:2;height:22px;padding:0 3px;line-height:1.1;
+  background:#f7faff;color:#42536e;font-weight:600}
+.matrix-table thead tr:nth-child(2) th{top:22px}
+.matrix-table .mc-freeze{position:sticky;text-align:left}
+.matrix-table tbody .mc-freeze{z-index:3;background:#fff}
+.matrix-table thead .mc-freeze{z-index:6;background:#f7faff}
+/* 三个冻结列收窄：人员 56 / 应休天数 46 / 实休天数 46，冻结区合计 148px（原 72+62+62=196） */
+.matrix-table .mc-c1{left:0;width:56px;min-width:56px;max-width:56px;padding:2px 5px;
+  overflow:hidden;white-space:nowrap}
+.matrix-table .mc-c2{left:56px;width:46px;min-width:46px;max-width:46px;padding:0 2px;
+  text-align:center;overflow:hidden;white-space:nowrap}
+.matrix-table .mc-c3{left:102px;width:46px;min-width:46px;max-width:46px;padding:0 2px;
+  text-align:center;overflow:hidden;white-space:nowrap}
+.matrix-table thead th.mc-c2,.matrix-table thead th.mc-c3{font-size:9.5px}
+/* 日期列与单元格收紧：32px（原 40px），行高更矮；文字改为缩小自适应，不再出现省略号 */
+.matrix-table .mc-day{width:32px;min-width:32px;max-width:32px;padding:0 1px;font-size:10px}
+.matrix-table td.mc-cell{width:32px;min-width:32px;max-width:32px;padding:2px 1px;font-size:10px;
+  line-height:1.2;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.matrix-table td.mc-rest{color:#b6c0ce}
+.matrix-table .mc-t-weekend{background:#FFF2CC}
+.matrix-table .mc-t-holiday{background:#FFD9D9}
+.matrix-table .mc-t-adjusted{background:#E2EFDA}
+.matrix-table tbody tr:hover td{background:#fafdff}
+.matrix-table tbody tr:hover .mc-t-weekend{background:#FFF2CC}
+.matrix-table tbody tr:hover .mc-t-holiday{background:#FFD9D9}
+.matrix-table tbody tr:hover .mc-t-adjusted{background:#E2EFDA}
+.matrix-table .mc-col-last{border-right:1px solid #dfe7f2}
+/* 右侧冻结尾三列：年假天数 / 剩余年假 / 本月多休天，各 50px，冻结区合计 150px（原「请假天数」「结余天数」两列已移除） */
+.matrix-table .mc-tail{position:sticky;text-align:center;width:50px;min-width:50px;max-width:50px;
+  padding:0 2px;overflow:hidden;white-space:nowrap;border-left:1px solid #dfe7f2}
+.matrix-table tbody .mc-tail{z-index:3;background:#fff}
+.matrix-table thead .mc-tail{z-index:6;background:#f7faff}
+.matrix-table .mc-tail-c1{right:100px}
+.matrix-table .mc-tail-c2{right:50px}
+.matrix-table .mc-tail-c3{right:0}
+.matrix-table thead th.mc-tail{font-size:9px}
+.matrix-table td.mc-tail{font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums}
+.matrix-table td.mc-tail.neg{color:#c0392b}
+.matrix-table tbody tr:hover .mc-tail{background:#fafdff}
+.mc-detail{margin-top:12px}
+.mc-detail>summary{cursor:pointer;font-size:12.5px;color:#3b6fe0;padding:6px 0;user-select:none}
+.mc-detail>summary:hover{color:#2a58bf}
+.mc-detail>.table-wrap{margin-top:8px}
+/* 月度覆盖卡片标题行工具条（新增修饰类，不影响 .card-head / .action-bar 公共规则） */
+.card-head .head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card-head .head-actions>#simStamp{order:9;white-space:nowrap}
+.mc-month{margin-top:4px}
+.mc-month>summary{font-size:12px;color:#5a6b80}
+.mc-month>summary:hover{color:#2a58bf}
+@media (max-width:900px){
+  .card-head .head-actions{margin-left:0;width:100%}
+}
+
+/* ---------- 轮转方向配置 ---------- */
+.rot-switches{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 14px;
+  padding:10px 12px;background:#f8fbff;border:1px solid var(--line);border-radius:10px}
+.rot-switch{display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none;min-width:260px}
+.rot-switch input{position:absolute;opacity:0;width:0;height:0}
+.rot-switch-box{position:relative;flex:0 0 38px;width:38px;height:20px;border-radius:20px;
+  background:#cfd9e6;transition:.18s;margin-top:2px}
+.rot-switch-box::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.18s}
+.rot-switch input:checked+.rot-switch-box{background:var(--brand)}
+.rot-switch input:checked+.rot-switch-box::after{left:20px}
+.rot-switch input:disabled+.rot-switch-box{background:#e4eaf2;cursor:not-allowed}
+.rot-switch-text{display:flex;flex-direction:column;gap:1px}
+.rot-switch-text b{font-size:13px}
+.rot-switch-text em{font-style:normal;font-size:11.5px;color:var(--ink-2);line-height:1.45}
+.rot-switch input:disabled~.rot-switch-text{opacity:.5}
+.rot-section{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:#fff}
+.rot-section-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.rot-title{font-size:12.5px;font-weight:700;color:var(--ink)}
+.rot-tools{margin-left:auto;display:flex;gap:6px}
+.rot-chain,.rot-shift{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px;
+  padding:8px;border-radius:9px;background:#fbfdff;border:1px dashed #dbe6f3}
+.rot-cap{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;border-radius:20px;
+  background:var(--brand-soft);border:1px solid #cddcfb;color:#1d4ed8;font-size:12.5px;font-weight:600;
+  cursor:grab;transition:.15s;position:relative}
+.rot-cap:hover{box-shadow:0 2px 8px rgba(37,99,235,.18)}
+.rot-cap.rot-cap-on{background:var(--brand);border-color:var(--brand);color:#fff}
+.rot-cap.rot-cap-off{background:#f1f4f8;border-color:#dbe2ec;color:#8a97a8;cursor:grab}
+.rot-cap.rot-cap-off .rot-cap-name{text-decoration:line-through}
+.rot-cap.rot-dragging{opacity:.45}
+.rot-cap.rot-over{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.rot-cap-name{white-space:nowrap}
+.rot-off-tip{margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--warn-soft);color:#8a5a04;
+  font-size:10.5px;font-weight:600;white-space:nowrap}
+.rot-x{margin-left:2px;width:16px;height:16px;line-height:14px;text-align:center;border-radius:50%;
+  font-size:12px;font-weight:700;opacity:.55;cursor:pointer}
+.rot-x:hover{opacity:1;background:rgba(0,0,0,.12)}
+.rot-arrow{color:#b6c4d6;font-size:13px;user-select:none}
+.rot-add-panel{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;
+  padding:8px;border-radius:9px;background:#f8fbff;border:1px solid var(--line)}
+.rot-add-item{border-style:dashed}
+.rot-shift-cap{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;
+  background:#fff;border:1px solid #d9e3f0;font-size:12.5px;cursor:grab;transition:.15s}
+.rot-shift-cap:hover{border-color:var(--brand);color:#1d4ed8}
+.rot-shift-cap.rot-dragging{opacity:.45}
+.rot-shift-cap.rot-over{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.rot-shift-name{font-weight:600}
+.rot-shift-code{font-size:10.5px;color:#93a2b6}
+.rot-badge{padding:1px 5px;border-radius:7px;background:var(--ok-soft);color:#12703a;
+  font-size:10.5px;font-weight:700}
+.rot-badge.rot-badge-tail{background:var(--warn-soft);color:#8a5a04}
+.rot-empty{color:#8a97a8;font-size:12px}
+.rot-tip{margin-top:6px}
+.rot-msg{margin:0 0 10px;padding:8px 11px;border-radius:9px;background:#f4f8ff;
+  border:1px solid #dbe6f3;font-size:12px;color:var(--ink-2);line-height:1.6}
+.rot-msg.rot-msg-warn{background:var(--warn-soft);border-color:#f2ddb4;color:#7a5004}
+.rot-msg-line{margin:1px 0}
+.rot-foot{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:4px}
+.rot-foot #rotDirty{margin-right:auto}
+.rot-foot .btn{min-width:132px}
+
+/* 轮转方向：硬排拦截高亮 & 执行摘要 */
+#simGap tr:has(.tag.bad) td{background:#fff1f1}
+#simGap tr:has(.tag.bad) td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+#rotSummaryCard .kpis{margin-bottom:12px}
+#rotSummaryCard .table-wrap{margin-bottom:10px}
+
+/* ---------- 模拟排班 KPI：8 项一行显示 ---------- */
+#simKpi{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#simKpi .kpi{padding:9px 10px 9px 12px;border-radius:8px;min-height:70px;
+  display:flex;flex-direction:column;justify-content:center}
+#simKpi .kpi::after{width:3px}
+#simKpi .kpi .k-label{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#simKpi .kpi .k-val{font-size:17px;line-height:1.15;margin-top:3px;letter-spacing:-.3px;white-space:nowrap}
+#simKpi .kpi .k-hint{font-size:10px;line-height:1.25;margin-top:3px;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:1280px){#simKpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){#simKpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- 岗位缺口明细：紧凑 + 长文本单行折叠 + 操作列钉右 ---------- */
+#simGapCard .gap-wrap{max-height:340px}
+#simGap th{padding:6px 8px;font-size:12px}
+#simGap td{padding:4px 8px;font-size:12px;line-height:1.3;vertical-align:middle}
+#simGap .fold1{display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;vertical-align:bottom;cursor:help}
+#simGap td:nth-child(1),#simGap th:nth-child(1){width:92px}
+#simGap td:nth-child(2),#simGap th:nth-child(2){width:46px}
+#simGap td:nth-child(6),#simGap th:nth-child(6){width:66px}
+#simGap td:last-child,#simGap th:last-child{position:sticky;right:0;z-index:2;
+  background:#fff;box-shadow:-8px 0 10px -8px rgba(20,40,80,.25);
+  width:78px;min-width:78px;text-align:center}
+#simGap th:last-child{background:#f7faff;z-index:3}
+#simGap td:last-child .btn.sm{padding:3px 12px;font-size:12px}
+#simGap .tag{padding:1px 6px;font-size:11px}
+
+/* ---------- 请假（全系统统一口径：不在岗） ---------- */
+.mc-legend .sw-leave{background:#EDE4FA}
+.matrix-table td.mc-leave{background:#F5EEFC;color:#5b3d91;font-weight:600}
+.matrix-table tbody tr:hover td.mc-leave{background:#EFE4FA}
+#simKpi.leaves-on{grid-template-columns:repeat(9,minmax(0,1fr))}
+@media (max-width:1280px){#simKpi.leaves-on{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:860px){#simKpi.leaves-on{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#leaveRuleHint{line-height:1.8;margin-top:2px}
+#leaveTable td,#leaveTable th{font-size:12px}
+#leaveTable tr.leave-void td{color:#9aa7ba}
+#leaveTable tr.leave-void td:first-child{box-shadow:inset 3px 0 0 #c9d3e2}
+
+/* ==================== 人员信息表：紧凑排版 + 左/右冻结列 ==================== */
+/* 布局：.table-wrap 横向滚动；第 1 列(工号)、第 2 列(姓名) 钉左，末列(操作) 钉右，其余列随滚动条左右移动。
+   第 2 列的 left 偏移取决于第 1 列实测宽度，由 app.js syncStaffStickyWidths() 写入 --st-c1w（兜底 96px）。 */
+#view-staff .table-wrap{max-height:max(560px, calc(100vh - 320px))}
+#staffTable{width:auto;min-width:100%;border-collapse:separate;border-spacing:0;--st-c1w:96px}
+/* 行高：内边距 8px→3px、字号 12.5px→12px，单行约 30px */
+#staffTable th,#staffTable td{padding:3px 6px;font-size:12px;line-height:1.25;vertical-align:middle;
+  border-bottom:1px solid #eef2f8}
+#staffTable thead th{padding:4px 6px;font-size:12px;background:#f7faff;border-bottom:1px solid var(--line)}
+#staffTable tbody tr:hover td{background:#fafdff}
+/* 单元格控件收紧 */
+#staffTable .cell-inp{font-size:12px;padding:3px 5px;border-radius:6px;min-width:0}
+#staffTable .btn.sm{padding:3px 8px;font-size:11.5px;border-radius:6px}
+/* 归属模块：5 个复选框压成一行（行高的决定性因素），把宽度成本转给横向滚动 */
+#staffTable .mod-cbs{flex-wrap:nowrap;gap:0 7px;min-width:0}
+/* 全局 label 是 flex-direction:column（勾选框在文字上方），此处必须改回横排，否则每行被撑到 42px+ */
+#staffTable .mod-cbs label{flex-direction:row;align-items:center;gap:3px;font-size:11px}
+/* 列宽：用 min-width 固定各列下限（auto 布局下 min-width 一定会被尊重），
+   各列下限之和大于容器宽度，从而必然产生横向滚动条，冻结列才有实际意义 */
+#staffTable th:nth-child(1),#staffTable td:nth-child(1){width:92px;min-width:92px}
+#staffTable th:nth-child(2),#staffTable td:nth-child(2){width:100px;min-width:100px}
+#staffTable th:nth-child(3),#staffTable td:nth-child(3){width:88px;min-width:88px}
+#staffTable th:nth-child(4),#staffTable td:nth-child(4){width:84px;min-width:84px}
+#staffTable th:nth-child(5),#staffTable td:nth-child(5){width:68px;min-width:68px}
+#staffTable th:nth-child(6),#staffTable td:nth-child(6){width:96px;min-width:96px}
+#staffTable th:nth-child(7),#staffTable td:nth-child(7){width:128px;min-width:128px}
+#staffTable th:nth-child(9),#staffTable td:nth-child(9){min-width:264px}
+#staffTable th:last-child,#staffTable td:last-child{width:148px;min-width:148px;text-align:center}
+#staffTable input[data-f="code"],#staffTable input[data-f="name"],#staffTable input[data-f="title"],
+#staffTable input[data-f="annual_leave_days"],#staffTable .w-num,#staffTable .w-date,
+#staffTable select[data-f="is_third_party"],#staffTable select[data-f="active"]{width:100%;min-width:0}
+/* 冻结列：左两列 + 右末列 */
+#staffTable th:nth-child(1),#staffTable td:nth-child(1){position:sticky;left:0;z-index:2;background:#fff}
+#staffTable th:nth-child(2),#staffTable td:nth-child(2){position:sticky;left:var(--st-c1w);z-index:2;
+  background:#fff;box-shadow:8px 0 8px -8px rgba(20,40,80,.28)}
+#staffTable th:last-child,#staffTable td:last-child{position:sticky;right:0;z-index:2;background:#fff;
+  box-shadow:-8px 0 8px -8px rgba(20,40,80,.28)}
+#staffTable thead th:nth-child(1),#staffTable thead th:nth-child(2),
+#staffTable thead th:last-child{z-index:5;background:#f7faff}
+#staffTable tbody tr:hover td:nth-child(1),#staffTable tbody tr:hover td:nth-child(2),
+#staffTable tbody tr:hover td:last-child{background:#fafdff}
+/* 覆盖早期 .w-num 的 !important 宽度，避免输入框撑破收窄后的列 */
+#staffTable input.w-num{width:100%!important}

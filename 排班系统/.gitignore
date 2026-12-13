@@ -1,0 +1,31 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 运行时数据（含真实人员与排班数据，不入库）----
+data/*.db
+data/*.db.bak.*
+data/*.bak
+data/_backup/
+
+# ---- 导出产物 ----
+exports/*
+!exports/.gitkeep
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.lnk
+*.log
+
+# ---- 开发期调试与临时脚本 ----
+rot_debug*.py
+rot_verify.py
+rot_all.py
+rot_*.json
+temp_*.txt

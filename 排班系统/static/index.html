@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>雨花药房自动排班系统 · 单机版</title>
+<link rel="stylesheet" href="/static/style.css?v=20261214C" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">☂</div>
+      <div>
+        <div class="brand-name">雨花药房排班</div>
+        <div class="brand-sub">自动排班系统 · 单机版</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard"><span>▤</span>工作台</button>
+      <button class="nav-item" data-view="sim"><span>⏱</span>模拟排班</button>
+      <button class="nav-item" data-view="modules"><span>🏥</span>药房岗位信息</button>
+      <button class="nav-item" data-view="params"><span>⚙</span>参数配置</button>
+      <button class="nav-item" data-view="staff"><span>👥</span>人员信息</button>
+      <button class="nav-item" data-view="leaves"><span>🌴</span>请假登记</button>
+      <button class="nav-item" data-view="calendar"><span>🗓</span>先导入法定假日后排班</button>
+      <button class="nav-item" data-view="runs"><span>📅</span>正式排班</button>
+      <button class="nav-item" data-view="audit"><span>🕘</span>操作留痕</button>
+    </nav>
+    <div class="side-foot">
+      <div class="ver" id="verText">v1.1.0</div>
+      <div class="hint">先试算 → 确认无误 → 转正式排班</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">工作台</h1>
+        <p class="page-sub" id="pageSub">雨花院区药房 · 门诊 / 住院分批上线</p>
+      </div>
+      <div class="topbar-right">
+        <span class="pill" id="healthPill">服务检测中…</span>
+        <span class="pill ghost" id="datePill"></span>
+      </div>
+    </header>
+
+    <!-- 工作台 -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpis" id="kpiRow"></div>
+      <div class="grid two">
+        <div class="card">
+          <div class="card-head">
+            <h2>模块状态</h2>
+            <span class="muted">药房岗位信息页控制各药房是否参与排班</span>
+          </div>
+          <div id="dashModules" class="mod-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>关键规则摘要</h2>
+            <span class="muted">可在参数配置中调整</span>
+          </div>
+          <ul class="rules" id="ruleList"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>最近操作</h2>
+          <span class="muted">全部变更均留痕可追溯</span>
+        </div>
+        <div class="table-wrap"><table id="dashAudit"></table></div>
+      </div>
+    </section>
+
+    <!-- 模拟排班 -->
+    <section class="view" id="view-sim">
+      <div class="card">
+        <div class="card-head"><h2>试算条件</h2><span class="muted">模拟不计入正式排班</span></div>
+        <div class="form-row">
+          <label>起始日期<input type="date" id="simStart" value="2027-01-01"></label>
+          <label>结束日期<input type="date" id="simEnd" value="2027-12-31"></label>
+          <label title="默认取「人员信息」中在岗状态的人员总数，可手动改">参与滚班人数<input type="number" id="simHeadcount" value="" placeholder="在岗人数" min="1" max="60"></label>
+          <label class="grow">参与模块<div class="chips" id="simModules"></div></label>
+          <button class="btn primary" id="btnSim">运行模拟排班</button>
+        </div>
+        <div class="form-row subtle">
+          <label>最少休息天数<input type="number" id="ovRest" placeholder="读取中"></label>
+          <label>法定节假日天数<input type="number" id="ovHoliday" placeholder="读取中"></label>
+          <label>住院周末在岗比例<input type="number" step="0.1" id="ovRatio" placeholder="读取中"></label>
+          <label>连续上班上限<input type="number" id="ovConsec" placeholder="读取中"></label>
+          <span class="muted small">输入框内浅灰文字＝库内当前生效值（不是示例值）；留空即按库内值计算，填入仅本次试算覆盖、不写库</span>
+        </div>
+        <div class="muted small" id="ovActualHint"></div>
+        <div class="form-row subtle">
+          <label title="勾选后本次试算会把请假登记中落在试算区间内的请假记录按「不在岗」纳入计算">请假条件
+            <div class="chips">
+              <span class="chip on" id="simUseLeaves" data-on="1">按请假登记生效（不在岗）</span>
+            </div>
+          </label>
+          <span class="muted small" id="simLeaveHint">正在读取请假登记…</span>
+          <button class="btn sm ghost" id="btnGoLeaves" type="button">去登记请假</button>
+        </div>
+        <div class="form-row subtle">
+          <label class="grow">本次试算临时请假（按人指定区间，仅本次试算生效，不写入请假登记）
+            <div class="table-wrap" id="simLeaveWrap"><table id="simLeaveTable"></table></div>
+          </label>
+        </div>
+        <div class="form-row subtle">
+          <span class="head-actions">
+            <button class="btn sm" id="btnAddSimLeave" type="button">＋ 添加临时请假</button>
+            <button class="btn sm ghost" id="btnLoadDbLeaves" type="button">载入库内请假记录</button>
+            <button class="btn sm ghost" id="btnClearSimLeave" type="button">清空临时请假</button>
+            <span class="muted small" id="simLeaveCount"></span>
+          </span>
+        </div>
+      </div>
+      <div id="simResult" class="hidden">
+
+        <div class="card">
+          <div class="card-head"><h2>月度覆盖</h2><span class="muted">按月核对人力缺口</span>
+            <span class="head-actions">
+              <button class="btn sm" id="btnExport">导出 Excel（排班表+统计）</button>
+              <button class="btn sm warn" id="btnPublish">转为正式排班</button>
+              <span class="muted small" id="simStamp"></span>
+            </span>
+          </div>
+          <details class="mc-detail mc-month">
+            <summary>展开月度覆盖明细（按月核对人力缺口）</summary>
+            <div class="table-wrap"><table id="simMonth"></table></div>
+          </details>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>人员休息达标</h2><span class="muted">年度最少休息天数核对 · 版式同导出排班考勤表</span></div>
+          <div class="mc-legend">
+            <span><i class="sw sw-weekend"></i>周末</span>
+            <span><i class="sw sw-holiday"></i>法定节假日</span>
+            <span><i class="sw sw-adjusted"></i>调休上班日</span>
+            <span><i class="sw sw-workday"></i>工作日</span>
+            <span><i class="sw sw-leave"></i>请假（不在岗）</span>
+            <span class="muted small">格内为当日岗位，写「休」表示当日未排班，写「年假/病假/事假」表示当日请假不在岗；跨月区间日期列退化为「月/日」</span>
+          </div>
+          <div class="table-wrap scroll tall mc-wrap"><table id="simRestMatrix" class="matrix-table"></table></div>
+          <details class="mc-detail">
+            <summary>展开详细统计表（含请假与年假口径）</summary>
+            <div class="table-wrap scroll"><table id="simStaff"></table></div>
+          </details>
+        </div>
+        <div class="kpis" id="simKpi"></div>
+
+        <div class="card" id="simGapCard">
+          <div class="card-head"><h2>岗位缺口明细</h2><span class="muted" id="gapCount"></span></div>
+          <div class="table-wrap gap-wrap"><table id="simGap"></table></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><h2>模块覆盖率</h2></div>
+            <div id="simModulesCover" class="bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>缺口原因分布</h2><span class="muted">按涉及人数去重聚合 · 条数为命中的岗位缺口</span></div>
+            <div id="simReasons" class="bars"></div>
+          </div>
+        </div>
+        <div class="card hidden" id="rotSummaryCard">
+          <div class="card-head"><h2>轮转执行摘要</h2><span class="muted">按「参数配置 → 轮转方向」核对部门推进与首末班命中；软偏好下列为参考，硬排模式下缺口即顺序拦截</span>
+            <span class="head-actions" id="rotSumBadges"></span>
+          </div>
+          <div class="kpis" id="rotSumKpi"></div>
+          <div class="table-wrap"><table id="rotSumDept"></table></div>
+          <details class="mc-detail">
+            <summary>展开每人当前所在部门 / 首位（链序）</summary>
+            <div class="table-wrap scroll"><table id="rotSumStaff"></table></div>
+          </details>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>年假缺口预警</h2><span class="muted">按当前年假测算达不到休息要求，需补休/调休</span></div>
+          <div class="table-wrap"><table id="simAlerts"></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>排班日历（逐日）</h2><span class="muted">点击日期查看当日岗位分配</span></div>
+          <div class="table-wrap scroll tall"><table id="simDaily"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 药房岗位信息 -->
+    <section class="view" id="view-modules">
+      <div class="card">
+        <div class="card-head"><h2>药房岗位信息</h2><span class="muted">分批上线：先门诊 + 住院，其余模块预留；点击「岗位维护」可编辑本药房岗位</span></div>
+        <div id="modGrid" class="mod-grid"></div>
+      </div>
+
+      <div class="card hidden" id="postCard">
+        <div class="card-head">
+          <h2 id="postTitle">岗位维护</h2>
+          <span class="muted">每行 1 个岗位，每岗每日需 1 人；可随时增删改，保存后自动重新试算</span>
+        </div>
+        <div class="table-wrap scroll tall"><table id="postTable"></table></div>
+        <div class="action-bar">
+          <button class="btn" id="btnAddPost">+ 新增岗位</button>
+          <button class="btn primary" id="btnSavePosts">保存岗位配置</button>
+          <button class="btn ghost" id="btnCancelPosts">收起</button>
+          <span class="muted small" id="postHint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 参数配置 -->
+    <section class="view" id="view-params">
+      <div class="card">
+        <div class="card-head"><h2>参数配置</h2><span class="muted">硬性规则锁定只读；可配置项修改需二次确认并留痕</span></div>
+        <div id="paramGroups"></div>
+      </div>
+      <div class="card" id="rotationCard">
+        <div class="card-head">
+          <h2>轮转方向配置</h2>
+          <span class="muted">按住胶囊拖动即可排序：部门链从左到右依次轮转；点开部门可调整部门内班次顺序，首项为「首班」、末项为「末班」</span>
+        </div>
+        <div class="rot-switches">
+          <label class="rot-switch">
+            <input type="checkbox" id="rotEnabled">
+            <span class="rot-switch-box"></span>
+            <span class="rot-switch-text"><b>启用轮转方向</b>
+              <em>默认软偏好：仅按方向给排班打分加权，不强制、不影响可行性</em></span>
+          </label>
+          <label class="rot-switch">
+            <input type="checkbox" id="rotHard">
+            <span class="rot-switch-box"></span>
+            <span class="rot-switch-text"><b>轮转硬排顺序</b>
+              <em>强制按部门链与班次顺序推进，排不出的格子留空并告警；实测有问题可随时关闭</em></span>
+          </label>
+        </div>
+        <div class="rot-section">
+          <div class="rot-section-head">
+            <span class="rot-title">部门链</span>
+            <span class="rot-tools">
+              <button class="btn sm ghost" id="rotReverseBtn" type="button">⇄ 反向</button>
+              <button class="btn sm ghost" id="rotAddBtn" type="button">+ 加部门</button>
+            </span>
+          </div>
+          <div class="rot-chain" id="rotChain"></div>
+          <div class="rot-add-panel" id="rotAddPanel" hidden></div>
+          <div class="muted small rot-tip">部门链为空时不参与排班；未加入链的启用部门不受轮转影响。</div>
+        </div>
+        <div class="rot-section" id="rotShiftSection" hidden>
+          <div class="rot-section-head">
+            <span class="rot-title" id="rotShiftTitle">部门班次顺序</span>
+            <span class="muted small">只调整顺序，不增删岗位；首班=入部门第一班，末班=出部门最后一班</span>
+          </div>
+          <div class="rot-shift" id="rotShifts"></div>
+        </div>
+        <div class="rot-msg" id="rotMsg" hidden></div>
+        <div class="rot-foot">
+          <span class="muted small" id="rotDirty">修改后需点保存才会写入参数并留痕</span>
+          <button class="btn primary" id="rotSaveBtn" type="button">保存轮转方向</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>变更留痕</h2><span class="muted">参数版本历史</span></div>
+        <div class="table-wrap scroll"><table id="paramVersions"></table></div>
+      </div>
+    </section>
+
+    <!-- 人员信息 -->
+    <section class="view" id="view-staff">
+      <div class="card">
+        <div class="card-head">
+          <h2>人员信息</h2>
+          <span class="muted">工号、姓名、资质、来源、年假天数、入职、归属模块、状态均可直接编辑；点「保存信息」即写入数据库（离职日期请在导出表中查阅留档）。「年假天数」为档案年假总额（不会被改成扣减后的数），「剩余年假」只读、自动跟随已发布正式排班扣减（＝年假天数 − 已休年假；多个已发布版本累计，同一天只计一次）。表格「工号」「姓名」固定在左侧、「操作」固定在右侧，中间列可拖动底部横向滚动条查看</span>
+        </div>
+        <div class="table-wrap scroll tall"><table id="staffTable"></table></div>
+        <div class="action-bar">
+          <button class="btn primary" id="btnAddStaff">+ 新增员工</button>
+          <button class="btn" id="btnStaffExport">导出人员信息表</button>
+          <span class="muted small" id="staffHint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 排班日历 -->
+    <section class="view" id="view-calendar">
+      <div class="card">
+        <div class="card-head">
+          <h2>年度日历</h2>
+          <span class="muted">导入全年法定节假日与调休上班日；未导入年度的日历，模拟排班会被拦截</span>
+        </div>
+        <div class="form-row">
+          <label>年度<select id="calYear"></select></label>
+          <span class="pill ghost" id="calStatus">未加载</span>
+          <button class="btn" id="btnCalTplXlsx">下载模板 · Excel</button>
+          <button class="btn" id="btnCalTplCsv">下载模板 · CSV</button>
+          <label class="btn file-btn">上传文件<input type="file" id="calFile" accept=".xlsx,.xlsm,.csv,.txt"></label>
+          <button class="btn ghost" id="btnCalReload">刷新</button>
+        </div>
+        <div class="muted small">模板三列：日期 / 名称 / 类型。类型填「节假日」或「调休上班日」；日期写 2027-01-01，也支持 2027-01-01~2027-01-03 区间。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>粘贴导入</h2><span class="muted">可直接从 Excel / WPS 复制粘贴，也支持逗号或 Tab 分隔的 CSV 文本</span></div>
+        <textarea id="calPaste" class="paste-box" spellcheck="false" placeholder="日期,名称,类型
+2027-01-01,元旦,节假日
+2027-02-05,春节·除夕,节假日
+2027-02-13,春节调休上班,调休上班日"></textarea>
+        <div class="action-bar">
+          <button class="btn" id="btnCalParse">解析预览</button>
+          <button class="btn primary" id="btnCalReplace">确认整年替换</button>
+          <span class="muted small" id="calPasteHint">解析只做校验与预览，替换会清空该年度原有日历</span>
+        </div>
+        <div id="calPreviewWrap" class="hidden">
+          <div class="table-wrap scroll"><table id="calPreview"></table></div>
+          <div id="calErrors" class="cal-errors"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>日历明细</h2><span class="muted" id="calCount"></span></div>
+        <div class="table-wrap scroll tall"><table id="calTable"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>节假日岗位规则</h2>
+          <span class="muted">按「节日第 N 天」或具体日期逐岗位设定是否设岗与人数；命中规则的岗位不受门诊节假日不开放限制</span>
+        </div>
+        <div class="action-bar">
+          <button class="btn primary" id="btnAddRule">+ 新增规则</button>
+          <span class="muted small" id="ruleHint">规则仅对所选年度的法定节假日生效</span>
+        </div>
+        <div class="table-wrap scroll tall"><table id="ruleTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 请假登记 -->
+    <section class="view" id="view-leaves">
+      <div class="card">
+        <div class="card-head">
+          <h2>请假口径</h2>
+          <span class="muted">全系统统一：请假日按「不在岗」，不排班、不计入真超休可释放；年假请假扣减该人年假额度，病假/事假不扣年假但计入实休天数</span>
+        </div>
+        <div class="muted small" id="leaveRuleHint"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>登记请假</h2><span class="muted" id="leaveEditHint">选择人员与类型后点保存；同一人员、同类型、同起止日期不重复登记</span></div>
+        <div class="form-row">
+          <label>人员<select id="leaveStaff"></select></label>
+          <label>请假类型<select id="leaveType"></select></label>
+          <label>开始日期<input type="date" id="leaveStart"></label>
+          <label>结束日期<input type="date" id="leaveEnd"></label>
+          <label class="grow">备注<input type="text" id="leaveNote" placeholder="可选，如：年假出行 / 感冒发热"></label>
+        </div>
+        <div class="action-bar">
+          <button class="btn primary" id="btnLeaveSave">保存请假</button>
+          <button class="btn ghost" id="btnLeaveReset">清空表单</button>
+          <span class="muted small" id="leaveFormHint"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>请假记录</h2><span class="muted" id="leaveCount"></span>
+          <span class="head-actions">
+            <button class="btn sm" id="btnLeaveExport">导出请假登记表</button>
+            <button class="btn sm" id="btnLeaveTpl">下载导入模板</button>
+            <label class="btn sm file-btn">导入请假<input type="file" id="leaveFile" accept=".xlsx,.xlsm,.csv,.txt"></label>
+            <button class="btn sm ghost" id="btnLeaveReload">刷新</button>
+          </span>
+        </div>
+        <div class="form-row subtle">
+          <label>筛选年度<select id="leaveYear"></select></label>
+          <label>筛选人员<select id="leaveFilterStaff"></select></label>
+          <label>状态<select id="leaveStatus">
+            <option value="active">仅生效</option>
+            <option value="">全部（含已作废）</option>
+            <option value="void">仅已作废</option>
+          </select></label>
+          <span class="muted small">作废不物理删除，保留留痕可追溯</span>
+        </div>
+        <div class="table-wrap scroll tall"><table id="leaveTable"></table></div>
+      </div>
+    </section>
+
+    <!-- 正式排班 -->
+    <section class="view" id="view-runs">
+      <div class="card">
+        <div class="card-head"><h2>正式排班版本</h2><span class="muted">模拟确认后发布，生成正式班次记录</span></div>
+        <div class="table-wrap"><table id="runsTable"></table></div>
+      </div>
+      <div class="card hidden" id="runDetailCard">
+        <div class="card-head"><h2>版本明细</h2><span class="muted" id="runDetailTitle"></span></div>
+        <div class="table-wrap scroll tall mc-wrap"><table id="runDetailTable" class="matrix-table"></table></div>
+      </div>
+    </section>
+
+    <!-- 留痕 -->
+    <section class="view" id="view-audit">
+      <div class="card">
+        <div class="card-head"><h2>操作留痕</h2><span class="muted">参数、模块、人员、排班操作全记录</span></div>
+        <div class="table-wrap scroll tall"><table id="auditTable"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 二次确认弹窗 -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal">
+    <h3 id="modalTitle">确认操作</h3>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modalCancel">取消</button>
+      <button class="btn danger" id="modalOk">确认执行</button>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="/static/app.js?v=20261214C"></script>
+</body>
+</html>
